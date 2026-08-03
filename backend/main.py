@@ -6,15 +6,12 @@ from fastapi import Depends, FastAPI
 from sqlmodel import Session
 
 from auth.authenticate import authenticate
-from auth.hash_password import hash_password
 from database.config import get_settings
 from database.database import engine, init_db
 # Импорт пакета моделей регистрирует таблицы в метаданных до вызова init_db.
 import models  # noqa: F401
 from models.source import Source, SourceType
-from models.user import User
 from services.crud.source import create_source, list_sources
-from services.crud.user import create_user, get_user_by_username
 
 logging.basicConfig(
     level=logging.INFO,
@@ -43,36 +40,10 @@ def seed_sources() -> None:
         logger.info("Создано %d стартовых источников", len(DEFAULT_SOURCES))
 
 
-def seed_editor() -> None:
-    """Заводит стартового редактора при первом старте.
-
-    Логин и пароль берутся из настроек. Пароль пустой -> редактор не создаётся:
-    учётные данные не хранятся в коде, задаются только через .env.
-    """
-    settings = get_settings()
-    if not settings.SEED_EDITOR:
-        return
-    if not settings.SEED_EDITOR_PASSWORD:
-        logger.info("SEED_EDITOR_PASSWORD не задан — стартовый редактор не создан")
-        return
-    with Session(engine) as session:
-        if get_user_by_username(settings.SEED_EDITOR_USERNAME, session):
-            return
-        create_user(
-            User(
-                username=settings.SEED_EDITOR_USERNAME,
-                hashed_password=hash_password(settings.SEED_EDITOR_PASSWORD),
-            ),
-            session,
-        )
-        logger.info("Создан стартовый редактор (%s)", settings.SEED_EDITOR_USERNAME)
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
     seed_sources()
-    seed_editor()
     logger.info("API запущен, схема БД готова")
     yield
     logger.info("API остановлен")
