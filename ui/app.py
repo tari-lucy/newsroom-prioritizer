@@ -170,9 +170,8 @@ def render_login():
     tab_login, tab_register = st.tabs(["Вход", "Регистрация"])
 
     with tab_login:
-        st.info("👤 **Демо-доступ для проверки:** логин **`editor`**, пароль **`editor123`**")
         with st.form("login"):
-            username = st.text_input("Логин", value="editor")
+            username = st.text_input("Логин")
             password = st.text_input("Пароль", type="password")
             if st.form_submit_button("Войти"):
                 try:

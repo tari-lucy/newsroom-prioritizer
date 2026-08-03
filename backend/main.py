@@ -44,14 +44,28 @@ def seed_sources() -> None:
 
 
 def seed_editor() -> None:
-    """Создаёт демо-редактора при первом старте (логин editor / пароль editor123)."""
-    if not get_settings().SEED_EDITOR:
+    """Заводит стартового редактора при первом старте.
+
+    Логин и пароль берутся из настроек. Пароль пустой -> редактор не создаётся:
+    учётные данные не хранятся в коде, задаются только через .env.
+    """
+    settings = get_settings()
+    if not settings.SEED_EDITOR:
+        return
+    if not settings.SEED_EDITOR_PASSWORD:
+        logger.info("SEED_EDITOR_PASSWORD не задан — стартовый редактор не создан")
         return
     with Session(engine) as session:
-        if get_user_by_username("editor", session):
+        if get_user_by_username(settings.SEED_EDITOR_USERNAME, session):
             return
-        create_user(User(username="editor", hashed_password=hash_password("editor123")), session)
-        logger.info("Создан демо-редактор (editor)")
+        create_user(
+            User(
+                username=settings.SEED_EDITOR_USERNAME,
+                hashed_password=hash_password(settings.SEED_EDITOR_PASSWORD),
+            ),
+            session,
+        )
+        logger.info("Создан стартовый редактор (%s)", settings.SEED_EDITOR_USERNAME)
 
 
 @asynccontextmanager
