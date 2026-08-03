@@ -176,11 +176,15 @@ docker compose up --build
 закрывается инвайт-кодом (`REGISTRATION_INVITE_CODE`).
 Доступ к API защищён JWT — токен выдаёт `POST /auth/login`.
 
-Сменить пароль существующему редактору:
+Учётные записи можно вести и из командной строки — пароль спрашивается интерактивно:
 
 ```bash
-docker compose exec api python -m scripts.set_password <логин>
+docker compose exec api python -m scripts.create_user <логин>    # завести редактора
+docker compose exec api python -m scripts.set_password <логин>   # сменить пароль
 ```
+
+Источники общие для всех редакторов, поэтому новому сотруднику ничего настраивать не нужно —
+он сразу видит те же ленты. Персональны только оценки 👍/👎.
 
 ## Обученная модель (необязательно)
 
