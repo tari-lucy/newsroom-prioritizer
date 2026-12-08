@@ -1,3 +1,5 @@
 streamlit==1.31.0
 requests==2.34.2
 streamlit-cookies-manager==0.2.0
+# streamlit 1.31 требует numpy<2, а свежий pyarrow — numpy>=2: без пина витрина падает при старте
+pyarrow==16.1.0
